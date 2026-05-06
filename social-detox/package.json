@@ -1,0 +1,31 @@
+{
+  "name": "social-detox",
+  "version": "0.1.0",
+  "description": "A Manifest V3 Chrome extension that blocks distracting websites with a cat overlay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "test:integration": "playwright test"
+  },
+  "dependencies": {
+    "webextension-polyfill": "^0.10.0"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.4.0",
+    "@playwright/test": "^1.44.0",
+    "@types/chrome": "^0.0.268",
+    "@types/jsdom": "^28.0.1",
+    "@types/webextension-polyfill": "^0.10.7",
+    "fast-check": "^3.19.0",
+    "jsdom": "^29.1.1",
+    "playwright-crx": "^0.15.0",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.11",
+    "vitest": "^1.6.0"
+  }
+}

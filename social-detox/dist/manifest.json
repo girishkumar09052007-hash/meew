@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Social Detox",
+  "version": "0.1.0",
+  "description": "Block distracting websites with a playful cat overlay",
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/content.ts-loader-DzRN2_L-.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Social Detox"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "assets/utils-ChQ7K4kZ.js",
+        "assets/content.ts-DPkRP65r.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ]
+}

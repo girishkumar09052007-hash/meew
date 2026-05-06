@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Social Detox</title>
+    <style>
+      body {
+        width: 320px;
+        min-height: 200px;
+        margin: 0;
+        padding: 16px;
+        font-family: system-ui, sans-serif;
+        font-size: 14px;
+        color: #1a1a1a;
+        background: #fff;
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 1.1rem;
+      }
+
+      .sd-add-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      #sd-url-input {
+        flex: 1;
+        padding: 6px 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 13px;
+      }
+
+      #sd-add-btn {
+        padding: 6px 12px;
+        background: #4f46e5;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      #sd-add-btn:hover {
+        background: #4338ca;
+      }
+
+      #sd-error {
+        color: #e05;
+        font-size: 12px;
+        margin: 0 0 8px;
+        min-height: 16px;
+      }
+
+      #sd-block-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 12px;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+
+      .sd-toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+      }
+
+      .sd-toggle-row label {
+        font-size: 13px;
+        flex: 1;
+      }
+    </style>
+    <script type="module" crossorigin src="/assets/utils-ChQ7K4kZ.js"></script>
+    <script type="module" crossorigin src="/assets/popup-DCy0V_4Y.js"></script>
+  </head>
+  <body>
+    <h2>Social Detox</h2>
+
+    <!-- URL entry row -->
+    <div class="sd-add-row">
+      <input
+        id="sd-url-input"
+        type="text"
+        placeholder="e.g. twitter.com"
+        aria-label="Website URL to block"
+      />
+      <button id="sd-add-btn" type="button">Block</button>
+    </div>
+
+    <!-- Error message area -->
+    <p id="sd-error" role="alert" aria-live="polite"></p>
+
+    <!-- Blocklist display area -->
+    <ul id="sd-block-list" aria-label="Blocked sites"></ul>
+
+    <!-- Master toggle switch -->
+    <div class="sd-toggle-row">
+      <label for="sd-toggle">Extension enabled</label>
+      <input id="sd-toggle" type="checkbox" aria-label="Enable or disable the extension" />
+    </div>
+
+  </body>
+</html>
