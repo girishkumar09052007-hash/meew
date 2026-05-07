@@ -13,6 +13,7 @@
     "test:integration": "playwright test"
   },
   "dependencies": {
+    "three": "^0.163.0",
     "webextension-polyfill": "^0.10.0"
   },
   "devDependencies": {
@@ -20,6 +21,7 @@
     "@playwright/test": "^1.44.0",
     "@types/chrome": "^0.0.268",
     "@types/jsdom": "^28.0.1",
+    "@types/three": "^0.163.0",
     "@types/webextension-polyfill": "^0.10.7",
     "fast-check": "^3.19.0",
     "jsdom": "^29.1.1",

@@ -1,155 +1,26 @@
 import type { BlockConfig } from './types'
-import { sprites } from './assets/sprites'
+import { createCat3D } from './cat3d'
 
 const HOST_ID = 'social-detox-host'
 
-let animationId: number | null = null
 let intervalId: ReturnType<typeof setInterval> | null = null
+let cleanupCat: (() => void) | null = null
 
-/**
- * Runs a sprite animation loop using requestAnimationFrame.
- * Returns the animation ID (can be passed to cancelAnimationFrame).
- *
- * Loop invariant: 0 ≤ currentFrame < frameCount at all times.
- */
-export function runAnimationLoop(
-  spriteSheet: HTMLImageElement,
-  frameCount: number,
-  frameDuration: number,
-  canvas: HTMLCanvasElement
-): number {
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Could not get 2D context from canvas')
-
-  const frameWidth = spriteSheet.naturalWidth / frameCount
-  const frameHeight = spriteSheet.naturalHeight
-
-  let currentFrame = 0
-  let lastFrameTime = 0
-  let id = 0
-
-  function tick(timestamp: number): void {
-    const elapsed = timestamp - lastFrameTime
-
-    if (elapsed >= frameDuration) {
-      ctx!.clearRect(0, 0, canvas.width, canvas.height)
-      ctx!.drawImage(
-        spriteSheet,
-        currentFrame * frameWidth,
-        0,
-        frameWidth,
-        frameHeight,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      )
-      currentFrame = (currentFrame + 1) % frameCount
-      lastFrameTime = timestamp
-    }
-
-    id = requestAnimationFrame(tick)
-  }
-
-  id = requestAnimationFrame(tick)
-  return id
-}
-
-/**
- * Starts a countdown timer.
- * Calls renderCallback each second with the remaining time.
- * Calls onExpire exactly once when remaining reaches 0, then clears the interval.
- */
 export function startCooldownTimer(
   seconds: number,
   onExpire: () => void,
   renderCallback: (remaining: number) => void
 ): ReturnType<typeof setInterval> {
   let remaining = seconds
-
   const id = setInterval(() => {
     remaining -= 1
     renderCallback(remaining)
-
     if (remaining <= 0) {
       clearInterval(id)
       onExpire()
     }
   }, 1000)
-
   return id
-}
-
-/**
- * Builds the inner HTML for the overlay shadow DOM.
- */
-function buildOverlayHTML(config: BlockConfig): string {
-  const { entry, settings } = config
-  const timerSection =
-    settings.cooldownSeconds > 0
-      ? `<p class="timer">Redirecting in <span id="sd-countdown">${settings.cooldownSeconds}</span>s</p>`
-      : ''
-
-  return `
-    <style>
-      :host {
-        all: initial;
-      }
-      .overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 2147483647;
-        background: rgba(255, 255, 255, 0.97);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        font-family: system-ui, sans-serif;
-        text-align: center;
-        padding: 24px;
-        box-sizing: border-box;
-      }
-      canvas {
-        width: 200px;
-        height: 200px;
-        image-rendering: pixelated;
-      }
-      h1 {
-        font-size: 1.5rem;
-        margin: 16px 0 8px;
-        color: #1a1a1a;
-      }
-      p {
-        color: #555;
-        margin: 4px 0;
-      }
-      .timer {
-        font-size: 1.1rem;
-        font-weight: bold;
-        color: #e05;
-      }
-      button {
-        margin-top: 20px;
-        padding: 10px 24px;
-        font-size: 1rem;
-        background: #4f46e5;
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      button:hover {
-        background: #4338ca;
-      }
-    </style>
-    <div class="overlay">
-      <canvas id="sd-canvas" width="200" height="200"></canvas>
-      <h1>Blocked: ${escapeHtml(entry.label)}</h1>
-      <p>${escapeHtml(settings.motivationalMessage)}</p>
-      ${timerSection}
-      <button id="sd-go-back">Go Back</button>
-    </div>
-  `
 }
 
 function escapeHtml(str: string): string {
@@ -161,43 +32,177 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;')
 }
 
-/**
- * Mounts the cat overlay onto the page.
- * Idempotent — calling multiple times results in exactly one overlay.
- */
+function buildOverlayHTML(config: BlockConfig): string {
+  const { entry, settings } = config
+  const timerSection =
+    settings.cooldownSeconds > 0
+      ? `<p class="timer">Redirecting in <span id="sd-countdown">${settings.cooldownSeconds}</span>s</p>`
+      : ''
+
+  return `
+    <style>
+      :host { all: initial; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        background: radial-gradient(ellipse at 50% 40%, #1a1040 0%, #0a0820 60%, #050410 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        padding: 24px;
+        overflow: hidden;
+      }
+
+      /* Stars */
+      .stars {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        animation: twinkle ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.2; transform: scale(1); }
+        50%       { opacity: 1;   transform: scale(1.4); }
+      }
+
+      /* 3D cat container */
+      #cat-container {
+        width: 300px;
+        height: 300px;
+        position: relative;
+        filter: drop-shadow(0 0 30px rgba(100, 150, 255, 0.35));
+      }
+
+      /* Glow ring under cat */
+      .glow-ring {
+        width: 200px;
+        height: 24px;
+        background: radial-gradient(ellipse, rgba(80,120,255,0.35), transparent 70%);
+        border-radius: 50%;
+        margin-top: -20px;
+        animation: glowPulse 2.5s ease-in-out infinite;
+      }
+      @keyframes glowPulse {
+        0%, 100% { opacity: 0.7; transform: scaleX(1); }
+        50%       { opacity: 0.3; transform: scaleX(0.75); }
+      }
+
+      .title {
+        font-size: 2rem;
+        font-weight: 900;
+        color: #fff;
+        margin: 12px 0 4px;
+        text-shadow: 0 0 24px rgba(120,100,255,0.9), 0 2px 4px rgba(0,0,0,0.5);
+        letter-spacing: 2px;
+      }
+      .site-name {
+        font-size: 1.1rem;
+        color: #9988ff;
+        font-weight: 700;
+        margin-bottom: 6px;
+        text-shadow: 0 0 12px rgba(150,120,255,0.6);
+      }
+      .message {
+        font-size: 0.95rem;
+        color: rgba(200,200,230,0.75);
+        max-width: 340px;
+        line-height: 1.5;
+      }
+      .timer {
+        font-size: 1rem;
+        font-weight: bold;
+        color: #ff6090;
+        margin-top: 6px;
+        text-shadow: 0 0 10px rgba(255,80,120,0.5);
+      }
+      .go-back-btn {
+        margin-top: 20px;
+        padding: 13px 36px;
+        font-size: 1rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        color: #fff;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 4px 24px rgba(120,60,255,0.55);
+        transition: transform 0.15s, box-shadow 0.15s;
+        letter-spacing: 0.5px;
+      }
+      .go-back-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 32px rgba(120,60,255,0.75);
+      }
+    </style>
+
+    <!-- Starfield -->
+    <div class="stars">
+      ${Array.from({length: 60}, (_, i) => {
+        const size = 1 + Math.random() * 2
+        return `<div class="star" style="
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          width:${size}px;
+          height:${size}px;
+          animation-duration:${2 + Math.random()*3}s;
+          animation-delay:${Math.random()*3}s;
+        "></div>`
+      }).join('')}
+    </div>
+
+    <div class="overlay">
+      <div id="cat-container"></div>
+      <div class="glow-ring"></div>
+      <div class="title">🐱 Focus Mode</div>
+      <div class="site-name">${escapeHtml(entry.label)} is blocked</div>
+      <p class="message">${escapeHtml(settings.motivationalMessage)}</p>
+      ${timerSection}
+      <button class="go-back-btn" id="sd-go-back">← Go Back</button>
+    </div>
+  `
+}
+
 export function mountOverlay(config: BlockConfig): void {
-  // Idempotent guard
   if (document.getElementById(HOST_ID)) return
 
   const host = document.createElement('div')
   host.id = HOST_ID
 
-  const shadow = host.attachShadow({ mode: 'closed' })
+  // Use open shadow so Three.js canvas can be appended
+  const shadow = host.attachShadow({ mode: 'open' })
   shadow.innerHTML = buildOverlayHTML(config)
 
   document.body.appendChild(host)
   document.body.style.overflow = 'hidden'
 
-  // Wire up "Go Back" button
+  // Wire up Go Back button
   const goBackBtn = shadow.getElementById('sd-go-back')
   if (goBackBtn) {
-    goBackBtn.addEventListener('click', () => {
-      history.back()
-    })
+    goBackBtn.addEventListener('click', () => history.back())
   }
 
-  // Start animation with bundled base64 sprite sheet
-  const canvas = shadow.getElementById('sd-canvas') as HTMLCanvasElement | null
-  if (canvas) {
-    const spriteData = sprites[config.settings.catVariant] ?? sprites['tabby']!
-    const img = new Image()
-    img.onload = () => {
-      animationId = runAnimationLoop(img, spriteData!.frameCount, spriteData!.frameDuration, canvas)
-    }
-    img.src = spriteData!.dataUri
+  // Mount 3D cat into the container
+  const catContainer = shadow.getElementById('cat-container')
+  if (catContainer) {
+    // Small delay to ensure DOM is ready
+    setTimeout(() => {
+      cleanupCat = createCat3D(catContainer)
+    }, 50)
   }
 
-  // Start cooldown timer if configured
+  // Cooldown timer
   if (config.settings.cooldownSeconds > 0) {
     const countdownEl = shadow.getElementById('sd-countdown')
     intervalId = startCooldownTimer(
@@ -210,20 +215,14 @@ export function mountOverlay(config: BlockConfig): void {
   }
 }
 
-/**
- * Unmounts the cat overlay.
- * Idempotent — safe to call when no overlay is mounted.
- */
 export function unmountOverlay(): void {
-  const host = document.getElementById(HOST_ID)
-  if (host) {
-    host.remove()
+  if (cleanupCat) {
+    cleanupCat()
+    cleanupCat = null
   }
 
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId)
-    animationId = null
-  }
+  const host = document.getElementById(HOST_ID)
+  if (host) host.remove()
 
   if (intervalId !== null) {
     clearInterval(intervalId)
@@ -232,3 +231,6 @@ export function unmountOverlay(): void {
 
   document.body.style.overflow = ''
 }
+
+// Kept for backward compatibility
+export function runAnimationLoop(): number { return 0 }

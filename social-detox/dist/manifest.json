@@ -19,7 +19,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/content.ts-loader-DzRN2_L-.js"
+        "assets/content.ts-loader-CFnV2Zdc.js"
       ],
       "matches": [
         "<all_urls>"
@@ -43,7 +43,7 @@
       ],
       "resources": [
         "assets/utils-ChQ7K4kZ.js",
-        "assets/content.ts-DPkRP65r.js"
+        "assets/content.ts-3QL8Ljos.js"
       ],
       "use_dynamic_url": false
     }
