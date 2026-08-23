@@ -29,6 +29,10 @@ export interface Settings {
   catVariant: CatVariant
   /** Custom message shown on overlay (max 200 chars) */
   motivationalMessage: string
+  /** Block adult/NSFW content automatically */
+  blockAdultContent: boolean
+  /** Gmail address for OTP verification (required for disable protection) */
+  registeredGmail?: string
 }
 
 /** The full blocklist */
@@ -55,5 +59,45 @@ export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   cooldownSeconds: 0,
   catVariant: 'tabby',
-  motivationalMessage: 'Stay focused! You got this.'
+  motivationalMessage: 'Stay focused! You got this.',
+  blockAdultContent: true  // on by default
+}
+
+// ── Smart Scheduling ──────────────────────────────────────────────────────
+
+/** Days of the week (0 = Sunday, 6 = Saturday) */
+export type DayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+/**
+ * A time window during which blocking is active.
+ * Times are in "HH:MM" 24-hour format.
+ */
+export interface ScheduleWindow {
+  startTime: string  // e.g. "09:00"
+  endTime: string    // e.g. "18:00"
+  days: DayOfWeek[]
+}
+
+export interface Schedule {
+  enabled: boolean
+  windows: ScheduleWindow[]
+}
+
+export const DEFAULT_SCHEDULE: Schedule = {
+  enabled: false,
+  windows: [
+    { startTime: '09:00', endTime: '18:00', days: [1, 2, 3, 4, 5] }
+  ]
+}
+
+// ── Analytics ─────────────────────────────────────────────────────────────
+
+export interface BlockEvent {
+  hostname: string
+  timestamp: number
+  date: string  // YYYY-MM-DD
+}
+
+export interface AnalyticsData {
+  events: BlockEvent[]
 }

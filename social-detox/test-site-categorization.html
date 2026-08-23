@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Categorization Test</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    h1 {
+      color: #333;
+    }
+    .test-section {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-item {
+      padding: 10px;
+      margin: 8px 0;
+      border-left: 4px solid #ddd;
+      background: #f9f9f9;
+    }
+    .entertainment {
+      border-left-color: #ff6090;
+      background: #fff5f8;
+    }
+    .mixed {
+      border-left-color: #7c3aed;
+      background: #f5f3ff;
+    }
+    .site-name {
+      font-weight: bold;
+      color: #333;
+    }
+    .category {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-left: 10px;
+    }
+    .category.entertainment {
+      background: #ff6090;
+      color: white;
+    }
+    .category.mixed {
+      background: #7c3aed;
+      color: white;
+    }
+    .message {
+      margin-top: 8px;
+      padding: 8px;
+      background: white;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .input-status {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      font-style: italic;
+    }
+    .input-status.show {
+      color: #059669;
+    }
+    .input-status.hide {
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐱 Site Categorization Test</h1>
+  
+  <div class="test-section">
+    <h2>Entertainment-Only Sites</h2>
+    <p>These sites should show the entertainment-only message and hide the chat input.</p>
+    <div id="entertainment-tests"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Mixed-Purpose Sites</h2>
+    <p>These sites should ask for intention and show the chat input.</p>
+    <div id="mixed-tests"></div>
+  </div>
+
+  <script type="module">
+    // Inline the chatbot functions for testing
+    function getSiteCategory(hostname) {
+      const entertainmentOnlySites = [
+        'instagram.com',
+        'tiktok.com',
+        'facebook.com',
+        'twitter.com',
+        'x.com',
+        'reddit.com',
+        'netflix.com',
+        'hulu.com',
+        'twitch.tv',
+        'snapchat.com',
+        '9gag.com',
+        'imgur.com'
+      ]
+      
+      return entertainmentOnlySites.some(site => hostname.includes(site)) 
+        ? 'entertainment-only' 
+        : 'mixed-purpose'
+    }
+
+    function getInitialMessage(hostname) {
+      const category = getSiteCategory(hostname)
+      
+      if (category === 'entertainment-only') {
+        const siteName = hostname.replace('www.', '').split('.')[0]
+        const capitalizedSiteName = siteName.charAt(0).toUpperCase() + siteName.slice(1)
+        return `Hey! 🐱 ${capitalizedSiteName} is for entertainment only. There's no study content here. Take a break and come back when you're done with work!`
+      }
+      
+      return "Hey there! 🐱 Before you enter, tell me honestly — what are you planning to watch on this site?"
+    }
+
+    function shouldAskIntention(hostname) {
+      return getSiteCategory(hostname) === 'mixed-purpose'
+    }
+
+    // Test sites
+    const entertainmentSites = [
+      'instagram.com',
+      'www.instagram.com',
+      'tiktok.com',
+      'facebook.com',
+      'twitter.com',
+      'x.com',
+      'reddit.com',
+      'www.reddit.com',
+      'netflix.com',
+      'hulu.com',
+      'twitch.tv',
+      'snapchat.com',
+      '9gag.com',
+      'imgur.com'
+    ]
+
+    const mixedSites = [
+      'youtube.com',
+      'www.youtube.com',
+      'vimeo.com',
+      'dailymotion.com',
+      'example.com',
+      'github.com'
+    ]
+
+    function renderTest(hostname, container) {
+      const category = getSiteCategory(hostname)
+      const message = getInitialMessage(hostname)
+      const showInput = shouldAskIntention(hostname)
+      
+      const div = document.createElement('div')
+      div.className = `test-item ${category === 'entertainment-only' ? 'entertainment' : 'mixed'}`
+      div.innerHTML = `
+        <div>
+          <span class="site-name">${hostname}</span>
+          <span class="category ${category === 'entertainment-only' ? 'entertainment' : 'mixed'}">
+            ${category}
+          </span>
+        </div>
+        <div class="message">${message}</div>
+        <div class="input-status ${showInput ? 'show' : 'hide'}">
+          Chat input: ${showInput ? '✓ Shown' : '✗ Hidden'}
+        </div>
+      `
+      container.appendChild(div)
+    }
+
+    // Render tests
+    const entertainmentContainer = document.getElementById('entertainment-tests')
+    const mixedContainer = document.getElementById('mixed-tests')
+
+    entertainmentSites.forEach(site => renderTest(site, entertainmentContainer))
+    mixedSites.forEach(site => renderTest(site, mixedContainer))
+  </script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+/**
+ * Challenge Modal Styles
+ * 
+ * Comprehensive styles for the disable protection challenge modal.
+ * Includes modal overlay, all step components, animations, and responsive design.
+ */
+
+/* ============================================
+   MODAL OVERLAY & CONTENT
+   ============================================ */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.3s ease-out;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   PROGRESS INDICATOR
+   ============================================ */
+
+.progress-indicator {
+  text-align: center;
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================
+   CAT CHARACTER
+   ============================================ */
+
+.cat-character {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.cat-emoji {
+  font-size: 64px;
+  margin-bottom: 12px;
+  animation: catBounce 2s ease-in-out infinite;
+}
+
+@keyframes catBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.cat-message {
+  font-size: 16px;
+  color: #374151;
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ============================================
+   STEP CONTAINER
+   ============================================ */
+
+.step-container {
+  margin-bottom: 24px;
+  min-height: 200px;
+}
+
+/* ============================================
+   MODAL ACTIONS (BUTTONS)
+   ============================================ */
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+.cancel-btn {
+  padding: 10px 20px;
+  background: #f3f4f6;
+  color: #374151;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: #e5e7eb;
+}
+
+.cancel-btn:active {
+  transform: scale(0.98);
+}
+
+.cancel-btn:focus {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+.next-btn {
+  padding: 10px 20px;
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.next-btn:disabled {
+  background: #d1d5db;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.next-btn:not(:disabled):hover {
+  background: #7c3aed;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+}
+
+.next-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.next-btn:focus {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   BREATHING STEP (STEP 1)
+   ============================================ */
+
+.breathing-step {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.breathing-step h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 32px 0;
+}
+
+/* Breathing Animation Container */
+.breathing-animation {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 32px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Animated Breathing Circle */
+.breathing-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  animation: breathe 10s infinite ease-in-out;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+/* Breathing Animation Keyframes
+ * Pattern: Inhale (4s) -> Hold (2s) -> Exhale (4s)
+ * Total cycle: 10 seconds
+ */
+@keyframes breathe {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  40% {
+    /* Inhale complete at 4s */
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  60% {
+    /* Hold for 2s (4s to 6s) */
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    /* Exhale complete at 10s */
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* Timer Display */
+.timer {
+  text-align: center;
+  font-size: 18px;
+  color: #374151;
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+.timer .seconds {
+  font-weight: 700;
+  color: #8b5cf6;
+  font-size: 32px;
+  display: inline-block;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* ============================================
+   REASON STEP (STEP 2)
+   ============================================ */
+
+.reason-step {
+  padding: 20px 0;
+}
+
+.reason-step h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 12px 0;
+  text-align: center;
+}
+
+.reason-step .hint {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 16px 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.reason-step textarea {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  min-height: 100px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+  line-height: 1.5;
+}
+
+.reason-step textarea:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.reason-step textarea::placeholder {
+  color: #9ca3af;
+}
+
+.char-counter {
+  text-align: right;
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 4px;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.char-counter .current {
+  font-weight: 600;
+}
+
+.char-counter.valid {
+  color: #22c55e;
+  font-weight: 600;
+}
+
+/* ============================================
+   MATH STEP (STEP 3)
+   ============================================ */
+
+.math-step {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.math-step h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 12px 0;
+}
+
+.math-step .hint {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 24px 0;
+  line-height: 1.5;
+}
+
+.math-problem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 24px 0;
+  color: #374151;
+}
+
+.math-problem .number,
+.math-problem .operator,
+.math-problem .equals {
+  user-select: none;
+}
+
+.math-problem input {
+  width: 100px;
+  padding: 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  transition: border-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+.math-problem input:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.math-problem input::placeholder {
+  color: #d1d5db;
+}
+
+.error-message {
+  color: #ef4444;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 8px;
+  font-weight: 500;
+  min-height: 20px;
+}
+
+.success-message {
+  color: #22c55e;
+  font-size: 14px;
+  text-align: center;
+  margin-top: 8px;
+  font-weight: 600;
+  min-height: 20px;
+}
+
+/* ============================================
+   OTP STEP (STEP 4)
+   ============================================ */
+
+.otp-step {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.otp-step h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 16px 0;
+}
+
+.otp-step .hint {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 0 0 12px 0;
+  line-height: 1.5;
+}
+
+.otp-step .hint strong {
+  color: #374151;
+  font-weight: 600;
+}
+
+.expiry-notice {
+  font-size: 12px;
+  color: #f59e0b;
+  margin: 0 0 20px 0;
+  font-weight: 500;
+  background: #fffbeb;
+  padding: 8px 12px;
+  border-radius: 6px;
+  display: inline-block;
+  border: 1px solid #fef3c7;
+}
+
+#otp-input {
+  width: 220px;
+  padding: 16px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: 8px;
+  font-family: 'Courier New', monospace;
+  transition: border-color 0.2s ease;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+#otp-input:focus {
+  outline: none;
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+#otp-input::placeholder {
+  color: #d1d5db;
+  letter-spacing: 4px;
+}
+
+.status-message {
+  margin-top: 12px;
+  font-size: 14px;
+  min-height: 20px;
+  font-weight: 500;
+}
+
+.status-message.error {
+  color: #ef4444;
+}
+
+.status-message.success {
+  color: #22c55e;
+  font-weight: 600;
+}
+
+.status-message.info {
+  color: #3b82f6;
+}
+
+.resend-btn {
+  margin-top: 16px;
+  padding: 10px 20px;
+  background: transparent;
+  color: #8b5cf6;
+  border: 1px solid #8b5cf6;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.resend-btn:hover {
+  background: #f5f3ff;
+}
+
+.resend-btn:active {
+  transform: scale(0.98);
+}
+
+.resend-btn:focus {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+.resend-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* ============================================
+   SCREEN READER ONLY
+   ============================================ */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+@media (max-width: 600px) {
+  .modal-content {
+    padding: 24px;
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .cat-emoji {
+    font-size: 48px;
+  }
+
+  .cat-message {
+    font-size: 14px;
+  }
+
+  .step-container {
+    min-height: 150px;
+  }
+
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .cancel-btn,
+  .next-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    padding: 20px;
+  }
+
+  .progress-indicator {
+    font-size: 12px;
+  }
+
+  /* Breathing Step Responsive */
+  .breathing-animation {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .breathing-step h2 {
+    font-size: 20px;
+  }
+  
+  .timer {
+    font-size: 16px;
+  }
+  
+  .timer .seconds {
+    font-size: 28px;
+  }
+
+  /* Reason Step Responsive */
+  .reason-step h2 {
+    font-size: 18px;
+  }
+
+  .reason-step textarea {
+    min-height: 80px;
+    font-size: 13px;
+  }
+
+  /* Math Step Responsive */
+  .math-step h2 {
+    font-size: 18px;
+  }
+
+  .math-problem {
+    font-size: 24px;
+    gap: 12px;
+  }
+
+  .math-problem input {
+    width: 80px;
+    font-size: 24px;
+    padding: 8px;
+  }
+
+  /* OTP Step Responsive */
+  .otp-step h2 {
+    font-size: 20px;
+  }
+
+  #otp-input {
+    width: 180px;
+    font-size: 24px;
+    letter-spacing: 6px;
+    padding: 12px;
+  }
+
+  .otp-step .hint {
+    font-size: 13px;
+  }
+
+  .expiry-notice {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY - REDUCED MOTION
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-content {
+    animation: none;
+  }
+
+  .breathing-circle {
+    animation: breathe-reduced 10s infinite ease-in-out;
+  }
+  
+  @keyframes breathe-reduced {
+    0%, 100% {
+      opacity: 0.8;
+    }
+    40%, 60% {
+      opacity: 1;
+    }
+  }
+
+  .cat-emoji {
+    animation: none;
+  }
+
+  .next-btn:not(:disabled):hover {
+    transform: none;
+  }
+
+  .cancel-btn:active,
+  .next-btn:not(:disabled):active,
+  .resend-btn:active {
+    transform: none;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY - HIGH CONTRAST
+   ============================================ */
+
+@media (prefers-contrast: high) {
+  .modal-overlay {
+    background: rgba(0, 0, 0, 0.9);
+  }
+
+  .modal-content {
+    border: 2px solid #000;
+  }
+
+  .cancel-btn,
+  .next-btn,
+  .resend-btn {
+    border: 2px solid currentColor;
+  }
+
+  .breathing-circle {
+    border: 2px solid #667eea;
+  }
+
+  .reason-step textarea,
+  .math-problem input,
+  #otp-input {
+    border-width: 3px;
+  }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+  .modal-overlay {
+    display: none;
+  }
+}

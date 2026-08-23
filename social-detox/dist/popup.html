@@ -5,105 +5,383 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Social Detox</title>
     <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
       body {
-        width: 320px;
-        min-height: 200px;
-        margin: 0;
-        padding: 16px;
-        font-family: system-ui, sans-serif;
-        font-size: 14px;
-        color: #1a1a1a;
-        background: #fff;
-      }
-
-      h2 {
-        margin: 0 0 12px;
-        font-size: 1.1rem;
-      }
-
-      .sd-add-row {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 8px;
-      }
-
-      #sd-url-input {
-        flex: 1;
-        padding: 6px 8px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
+        width: 340px;
+        font-family: system-ui, -apple-system, sans-serif;
         font-size: 13px;
+        color: #1a1a2e;
+        background: #f8f7ff;
       }
 
-      #sd-add-btn {
-        padding: 6px 12px;
-        background: #4f46e5;
-        color: #fff;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 13px;
-      }
-
-      #sd-add-btn:hover {
-        background: #4338ca;
-      }
-
-      #sd-error {
-        color: #e05;
-        font-size: 12px;
-        margin: 0 0 8px;
-        min-height: 16px;
-      }
-
-      #sd-block-list {
-        list-style: none;
-        padding: 0;
-        margin: 0 0 12px;
-        max-height: 200px;
-        overflow-y: auto;
-      }
-
-      .sd-toggle-row {
+      /* Header */
+      .header {
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        padding: 14px 16px;
         display: flex;
         align-items: center;
-        gap: 8px;
-        border-top: 1px solid #eee;
-        padding-top: 10px;
+        justify-content: space-between;
+      }
+      .header-left { display: flex; align-items: center; gap: 8px; }
+      .header h1 { font-size: 1rem; font-weight: 800; color: #fff; }
+      .header .cat { font-size: 1.3rem; }
+
+      /* Master toggle in header */
+      .toggle-wrap { display: flex; align-items: center; gap: 6px; }
+      .toggle-wrap label { font-size: 11px; color: rgba(255,255,255,0.8); }
+      .toggle {
+        position: relative; width: 36px; height: 20px;
+      }
+      .toggle input { opacity: 0; width: 0; height: 0; }
+      .toggle-slider {
+        position: absolute; inset: 0;
+        background: #ccc;
+        border-radius: 20px; cursor: pointer;
+        transition: background 0.2s;
+      }
+      .toggle-slider::before {
+        content: ''; position: absolute;
+        width: 14px; height: 14px;
+        left: 3px; top: 3px;
+        background: white; border-radius: 50%;
+        transition: transform 0.2s;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      }
+      .toggle input:checked + .toggle-slider { background: #22c55e; }
+      .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+      /* Tabs */
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid #e5e3f0;
+        background: #fff;
+      }
+      .tab {
+        flex: 1; padding: 10px 4px;
+        font-size: 11px; font-weight: 600;
+        color: #888; cursor: pointer;
+        border: none; background: none;
+        border-bottom: 2px solid transparent;
+        transition: color 0.15s, border-color 0.15s;
+        text-align: center;
+      }
+      .tab.active { color: #7c3aed; border-bottom-color: #7c3aed; }
+
+      /* Tab panels */
+      .panel { display: none; padding: 14px 16px; }
+      .panel.active { display: block; }
+
+      /* Add site row */
+      .add-row { display: flex; gap: 8px; margin-bottom: 6px; }
+      .add-row input {
+        flex: 1; padding: 7px 10px;
+        border: 1.5px solid #ddd; border-radius: 8px;
+        font-size: 12px; outline: none;
+        transition: border-color 0.15s;
+      }
+      .add-row input:focus { border-color: #7c3aed; }
+      .btn-primary {
+        padding: 7px 14px;
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        color: #fff; border: none; border-radius: 8px;
+        font-size: 12px; font-weight: 700; cursor: pointer;
+        transition: opacity 0.15s;
+      }
+      .btn-primary:hover { opacity: 0.88; }
+
+      .error-msg { color: #e05; font-size: 11px; min-height: 16px; margin-bottom: 6px; }
+
+      /* Block list */
+      #sd-block-list {
+        list-style: none; max-height: 180px; overflow-y: auto;
       }
 
-      .sd-toggle-row label {
-        font-size: 13px;
-        flex: 1;
+      /* Schedule section */
+      .schedule-toggle-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 0; border-bottom: 1px solid #eee; margin-bottom: 12px;
+      }
+      .schedule-toggle-row span { font-weight: 600; font-size: 12px; }
+
+      .schedule-window {
+        background: #f3f0ff; border-radius: 10px;
+        padding: 12px; margin-bottom: 10px;
+      }
+      .time-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+      .time-row label { font-size: 11px; color: #666; min-width: 32px; }
+      .time-row input[type="time"] {
+        flex: 1; padding: 5px 8px;
+        border: 1.5px solid #ddd; border-radius: 6px;
+        font-size: 12px; outline: none;
+      }
+      .time-row input[type="time"]:focus { border-color: #7c3aed; }
+
+      .days-row { display: flex; gap: 4px; flex-wrap: wrap; }
+      .day-btn {
+        width: 32px; height: 28px;
+        border: 1.5px solid #ddd; border-radius: 6px;
+        background: #fff; font-size: 10px; font-weight: 600;
+        cursor: pointer; color: #666;
+        transition: all 0.15s;
+      }
+      .day-btn.active {
+        background: #7c3aed; border-color: #7c3aed; color: #fff;
+      }
+
+      .schedule-status {
+        margin-top: 10px; padding: 8px 12px;
+        border-radius: 8px; font-size: 11px; font-weight: 600;
+        text-align: center;
+      }
+      .schedule-status.active-now {
+        background: #d1fae5; color: #065f46;
+      }
+      .schedule-status.inactive-now {
+        background: #fee2e2; color: #991b1b;
+      }
+
+      /* Analytics tab */
+      .analytics-btn {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; padding: 12px;
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        color: #fff; border: none; border-radius: 10px;
+        font-size: 13px; font-weight: 700; cursor: pointer;
+        margin-bottom: 16px;
+        transition: opacity 0.15s;
+      }
+      .analytics-btn:hover { opacity: 0.88; }
+
+      .mini-stats {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .mini-card {
+        background: #f3f0ff; border-radius: 10px;
+        padding: 12px; text-align: center;
+      }
+      .mini-card .val {
+        font-size: 1.6rem; font-weight: 900;
+        color: #7c3aed; line-height: 1;
+      }
+      .mini-card .lbl {
+        font-size: 10px; color: #888;
+        text-transform: uppercase; letter-spacing: 0.3px;
+        margin-top: 4px;
+      }
+
+      /* Quick add buttons */
+      .quick-add-btn {
+        padding: 5px 10px;
+        background: #f3f0ff;
+        border: 1.5px solid #e5e3f0;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #7c3aed;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .quick-add-btn:hover {
+        background: #7c3aed;
+        color: #fff;
+        border-color: #7c3aed;
+      }
+      .quick-add-btn.added {
+        background: #d1fae5;
+        border-color: #6ee7b7;
+        color: #065f46;
+        cursor: default;
       }
     </style>
-    <script type="module" crossorigin src="/assets/utils-ChQ7K4kZ.js"></script>
-    <script type="module" crossorigin src="/assets/popup-DCy0V_4Y.js"></script>
+    <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+    <script type="module" crossorigin src="/assets/storage-B0gVXJNV.js"></script>
+    <script type="module" crossorigin src="/assets/utils-CcmtuZT1.js"></script>
+    <script type="module" crossorigin src="/assets/chatbot-5J12wJKJ.js"></script>
+    <script type="module" crossorigin src="/assets/popup-zRhWxAa7.js"></script>
   </head>
   <body>
-    <h2>Social Detox</h2>
-
-    <!-- URL entry row -->
-    <div class="sd-add-row">
-      <input
-        id="sd-url-input"
-        type="text"
-        placeholder="e.g. twitter.com"
-        aria-label="Website URL to block"
-      />
-      <button id="sd-add-btn" type="button">Block</button>
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <span class="cat">🐱</span>
+        <h1>Social Detox</h1>
+      </div>
+      <div class="toggle-wrap">
+        <label for="sd-toggle">On</label>
+        <label class="toggle">
+          <input id="sd-toggle" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
     </div>
 
-    <!-- Error message area -->
-    <p id="sd-error" role="alert" aria-live="polite"></p>
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="block">🚫 Block List</button>
+      <button class="tab" data-tab="schedule">⏰ Schedule</button>
+      <button class="tab" data-tab="analytics">📊 Analytics</button>
+      <button class="tab" data-tab="settings">⚙️ Settings</button>
+    </div>
 
-    <!-- Blocklist display area -->
-    <ul id="sd-block-list" aria-label="Blocked sites"></ul>
+    <!-- Block List Panel -->
+    <div class="panel active" id="panel-block">
+      <div class="add-row">
+        <input id="sd-url-input" type="text" placeholder="e.g. youtube.com" aria-label="Website to block" />
+        <button class="btn-primary" id="sd-add-btn">Block</button>
+      </div>
+      <p id="sd-error" class="error-msg" role="alert" aria-live="polite"></p>
+      
+      <!-- Quick Add Popular Sites -->
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;font-weight:600;color:#666;margin-bottom:6px">⚡ Quick Add Popular Sites</div>
+        <div id="quick-add-sites" style="display:flex;flex-wrap:wrap;gap:4px"></div>
+      </div>
+      
+      <ul id="sd-block-list" aria-label="Blocked sites"></ul>
 
-    <!-- Master toggle switch -->
-    <div class="sd-toggle-row">
-      <label for="sd-toggle">Extension enabled</label>
-      <input id="sd-toggle" type="checkbox" aria-label="Enable or disable the extension" />
+      <!-- Adult content toggle -->
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #eee;margin-top:8px;">
+        <div>
+          <div style="font-weight:600;font-size:12px">🔞 Block Adult Content</div>
+          <div style="font-size:10px;color:#888;margin-top:2px">Automatically blocks adult websites</div>
+        </div>
+        <label class="toggle">
+          <input id="adult-block-toggle" type="checkbox" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Schedule Panel -->
+    <div class="panel" id="panel-schedule">
+      <div class="schedule-toggle-row">
+        <span>Smart Scheduling</span>
+        <label class="toggle">
+          <input id="schedule-enabled" type="checkbox" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div id="schedule-window" class="schedule-window">
+        <div class="time-row">
+          <label>From</label>
+          <input type="time" id="schedule-start" value="09:00" />
+        </div>
+        <div class="time-row">
+          <label>To</label>
+          <input type="time" id="schedule-end" value="18:00" />
+        </div>
+        <div class="days-row" id="days-row">
+          <button class="day-btn" data-day="0">Sun</button>
+          <button class="day-btn active" data-day="1">Mon</button>
+          <button class="day-btn active" data-day="2">Tue</button>
+          <button class="day-btn active" data-day="3">Wed</button>
+          <button class="day-btn active" data-day="4">Thu</button>
+          <button class="day-btn active" data-day="5">Fri</button>
+          <button class="day-btn" data-day="6">Sat</button>
+        </div>
+      </div>
+
+      <div id="schedule-status" class="schedule-status"></div>
+    </div>
+
+    <!-- Analytics Panel -->
+    <div class="panel" id="panel-analytics">
+      <button class="analytics-btn" id="open-dashboard">
+        📊 Open Full Dashboard
+      </button>
+      <div class="mini-stats" id="mini-stats"></div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="panel" id="panel-settings">
+      <div style="margin-bottom:16px">
+        <div style="font-weight:600;font-size:13px;margin-bottom:8px">🤖 AI Chatbot (Gemini API)</div>
+        <div style="font-size:11px;color:#666;margin-bottom:10px">
+          Enable smart intention tracking. The cat will understand what you want to watch and catch you if you lie!
+        </div>
+        <input 
+          id="gemini-api-key" 
+          type="password" 
+          placeholder="Enter your Gemini API key" 
+          style="width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:12px;margin-bottom:8px"
+          aria-label="Gemini API key"
+        />
+        <button 
+          id="save-api-key" 
+          class="btn-primary" 
+          style="width:100%"
+        >
+          Save API Key
+        </button>
+        <div id="api-key-status" style="font-size:11px;margin-top:8px;text-align:center" role="alert" aria-live="polite"></div>
+        <div style="font-size:10px;color:#888;margin-top:10px;padding:8px;background:#f3f0ff;border-radius:6px">
+          💡 Get your free API key at <a href="https://makersuite.google.com/app/apikey" target="_blank" style="color:#7c3aed">Google AI Studio</a>
+        </div>
+      </div>
+
+      <div style="margin-bottom:16px;padding-top:16px;border-top:1px solid #e5e3f0">
+        <div style="font-weight:600;font-size:13px;margin-bottom:8px">📧 Gmail for Verification</div>
+        <div style="font-size:11px;color:#666;margin-bottom:10px">
+          Required for disabling the extension. You'll receive a verification code via email.
+        </div>
+        <input 
+          id="gmail-input" 
+          type="email" 
+          placeholder="your.email@gmail.com" 
+          style="width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:12px;margin-bottom:8px"
+          aria-label="Gmail address for verification"
+        />
+        <button 
+          id="save-gmail-btn" 
+          class="btn-primary" 
+          style="width:100%"
+        >
+          Save Gmail
+        </button>
+        <div id="gmail-status" style="font-size:11px;margin-top:8px;text-align:center" role="alert" aria-live="polite"></div>
+      </div>
+
+      <div style="margin-bottom:16px;padding-top:16px;border-top:1px solid #e5e3f0">
+        <div style="font-weight:600;font-size:13px;margin-bottom:8px">📨 Email Service Configuration</div>
+        <div style="font-size:11px;color:#666;margin-bottom:10px">
+          Configure EmailJS to send verification codes. Get your credentials at <a href="https://www.emailjs.com/" target="_blank" style="color:#7c3aed">emailjs.com</a>
+        </div>
+        <input 
+          id="emailjs-service-id" 
+          type="text" 
+          placeholder="Service ID (e.g., service_abc123)" 
+          style="width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:12px;margin-bottom:8px"
+          aria-label="EmailJS Service ID"
+        />
+        <input 
+          id="emailjs-template-id" 
+          type="text" 
+          placeholder="Template ID (e.g., template_xyz789)" 
+          style="width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:12px;margin-bottom:8px"
+          aria-label="EmailJS Template ID"
+        />
+        <input 
+          id="emailjs-public-key" 
+          type="text" 
+          placeholder="Public Key (e.g., user_def456)" 
+          style="width:100%;padding:8px 10px;border:1.5px solid #ddd;border-radius:8px;font-size:12px;margin-bottom:8px"
+          aria-label="EmailJS Public Key"
+        />
+        <button 
+          id="save-email-config-btn" 
+          class="btn-primary" 
+          style="width:100%"
+        >
+          Save Configuration
+        </button>
+        <div id="email-config-status" style="font-size:11px;margin-top:8px;text-align:center" role="alert" aria-live="polite"></div>
+        <div style="font-size:10px;color:#888;margin-top:10px;padding:8px;background:#f3f0ff;border-radius:6px">
+          💡 <strong>Setup Guide:</strong> Create a free EmailJS account, add a Gmail service, create an email template with variables: <code>{{to_email}}</code>, <code>{{otp_code}}</code>, <code>{{expiry_minutes}}</code>
+        </div>
+      </div>
     </div>
 
   </body>

@@ -19,7 +19,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/content.ts-loader-CFnV2Zdc.js"
+        "assets/content.ts-loader-CeSVaJmd.js"
       ],
       "matches": [
         "<all_urls>"
@@ -31,21 +31,26 @@
     "default_popup": "popup.html",
     "default_title": "Social Detox"
   },
-  "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  },
   "web_accessible_resources": [
     {
       "matches": [
         "<all_urls>"
       ],
       "resources": [
-        "assets/utils-ChQ7K4kZ.js",
-        "assets/content.ts-3QL8Ljos.js"
+        "dashboard.html",
+        "icons/cat-animated.gif",
+        "assets/storage-B0gVXJNV.js",
+        "assets/chatbot-5J12wJKJ.js",
+        "assets/utils-CcmtuZT1.js",
+        "assets/content.ts-CLCN4EvC.js"
       ],
       "use_dynamic_url": false
     }
-  ]
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "incognito": "split"
 }

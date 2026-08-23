@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breathing Step Verification</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 600px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f9fafb;
+    }
+    .test-container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    h1 {
+      color: #374151;
+      margin-bottom: 20px;
+    }
+    .status {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    .status.success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .status.info {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    button {
+      padding: 10px 20px;
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #7c3aed;
+    }
+    button:disabled {
+      background: #d1d5db;
+      cursor: not-allowed;
+    }
+    #step-container {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>Breathing Step Verification</h1>
+    <div id="status" class="status info">
+      Click "Start Test" to verify the breathing step implementation.
+    </div>
+    <button id="start-btn">Start Test</button>
+    <button id="stop-btn" disabled>Stop Timer</button>
+    <button id="reset-btn" disabled>Reset</button>
+    <div id="step-container"></div>
+  </div>
+
+  <script type="module">
+    // Import the BreathingStep class
+    import { BreathingStep } from './src/disable-protection/steps/breathing-step.js';
+
+    const statusEl = document.getElementById('status');
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const container = document.getElementById('step-container');
+
+    let breathingStep = null;
+
+    function updateStatus(message, type = 'info') {
+      statusEl.textContent = message;
+      statusEl.className = `status ${type}`;
+    }
+
+    startBtn.addEventListener('click', () => {
+      // Create and render the breathing step
+      breathingStep = new BreathingStep();
+      const stepElement = breathingStep.render();
+      container.innerHTML = '';
+      container.appendChild(stepElement);
+
+      // Start the timer
+      breathingStep.start(() => {
+        updateStatus('✓ Breathing exercise completed! Timer reached 0 seconds.', 'success');
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        resetBtn.disabled = false;
+      });
+
+      updateStatus('Breathing exercise in progress... Timer should count down from 30 to 0.', 'info');
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      resetBtn.disabled = false;
+    });
+
+    stopBtn.addEventListener('click', () => {
+      if (breathingStep) {
+        breathingStep.stop();
+        updateStatus('Timer stopped. Click "Reset" to clear or "Start Test" to try again.', 'info');
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (breathingStep) {
+        breathingStep.destroy();
+        breathingStep = null;
+      }
+      container.innerHTML = '';
+      updateStatus('Reset complete. Click "Start Test" to begin again.', 'info');
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      resetBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

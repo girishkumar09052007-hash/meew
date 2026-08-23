@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breathing Step Test</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      background: #f8f7ff;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    button {
+      padding: 10px 20px;
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #7c3aed;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Breathing Step Test</h1>
+    <div id="breathing-container"></div>
+    <button id="start-btn">Start Breathing Exercise</button>
+    <button id="stop-btn">Stop</button>
+    <div id="status" style="margin-top: 20px; font-weight: bold;"></div>
+  </div>
+
+  <script type="module">
+    import { BreathingStep } from './src/disable-protection/steps/breathing-step.ts'
+
+    const container = document.getElementById('breathing-container')
+    const startBtn = document.getElementById('start-btn')
+    const stopBtn = document.getElementById('stop-btn')
+    const status = document.getElementById('status')
+
+    const step = new BreathingStep()
+    const element = step.render()
+    container.appendChild(element)
+
+    startBtn.addEventListener('click', () => {
+      status.textContent = 'Exercise started...'
+      step.start(() => {
+        status.textContent = '✅ Exercise completed!'
+        status.style.color = '#22c55e'
+      })
+    })
+
+    stopBtn.addEventListener('click', () => {
+      step.stop()
+      status.textContent = '⏸ Exercise stopped'
+      status.style.color = '#f59e0b'
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+/**
+ * Styles for the Breathing Exercise Step
+ * 
+ * Includes the breathing animation, timer display, and accessibility features.
+ */
+
+.breathing-step {
+  text-align: center;
+  padding: 20px;
+}
+
+.breathing-step h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 32px;
+}
+
+/* Breathing Animation Container */
+.breathing-animation {
+  width: 200px;
+  height: 200px;
+  margin: 0 auto 32px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Animated Breathing Circle */
+.breathing-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  animation: breathe 10s infinite ease-in-out;
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+}
+
+/* Breathing Animation Keyframes
+ * Pattern: Inhale (4s) -> Hold (2s) -> Exhale (4s)
+ * Total cycle: 10 seconds
+ */
+@keyframes breathe {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  40% {
+    /* Inhale complete at 4s */
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  60% {
+    /* Hold for 2s (4s to 6s) */
+    transform: scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    /* Exhale complete at 10s */
+    transform: scale(1);
+    opacity: 0.8;
+  }
+}
+
+/* Timer Display */
+.timer {
+  text-align: center;
+  font-size: 18px;
+  color: #374151;
+  margin-top: 16px;
+  font-weight: 500;
+}
+
+.timer .seconds {
+  font-weight: 700;
+  color: #8b5cf6;
+  font-size: 32px;
+  display: inline-block;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* Screen Reader Only Text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .breathing-animation {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .breathing-step h2 {
+    font-size: 20px;
+  }
+  
+  .timer {
+    font-size: 16px;
+  }
+  
+  .timer .seconds {
+    font-size: 28px;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .breathing-circle {
+    animation: breathe-reduced 10s infinite ease-in-out;
+  }
+  
+  @keyframes breathe-reduced {
+    0%, 100% {
+      opacity: 0.8;
+    }
+    40%, 60% {
+      opacity: 1;
+    }
+  }
+}

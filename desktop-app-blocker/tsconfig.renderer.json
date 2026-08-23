@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["src/renderer/**/*", "src/types.ts"],
+  "exclude": ["node_modules", "dist", "build", "out", "src/main", "src/preload"]
+}

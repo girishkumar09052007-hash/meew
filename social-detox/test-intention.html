@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Intention Storage</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #7c3aed;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #6d28d9;
+        }
+        .output {
+            margin-top: 10px;
+            padding: 10px;
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐱 Social Detox - Intention Storage Test</h1>
+        
+        <div class="section">
+            <h2>1. Check Current Intention</h2>
+            <button onclick="checkIntention()">Check Intention</button>
+            <div id="check-output" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>2. Manually Save Test Intention</h2>
+            <input type="text" id="test-intention" placeholder="e.g., Python tutorial" value="Python tutorial">
+            <button onclick="saveTestIntention()">Save Test Intention</button>
+            <div id="save-output" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>3. Clear Intention</h2>
+            <button onclick="clearIntention()">Clear Intention</button>
+            <div id="clear-output" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>4. Check API Key</h2>
+            <button onclick="checkApiKey()">Check API Key</button>
+            <div id="api-output" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>Instructions</h2>
+            <div class="status info">
+                <strong>How to use this test page:</strong>
+                <ol>
+                    <li>Open this page in the same browser where Social Detox is installed</li>
+                    <li>Click "Check Intention" to see if an intention is currently stored</li>
+                    <li>If no intention is found, use "Save Test Intention" to manually create one</li>
+                    <li>Go to YouTube and watch an entertainment video</li>
+                    <li>The lie detection should trigger if the intention is properly stored</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const INTENTION_KEY = 'social-detox-user-intention';
+        const API_KEY_STORAGE = 'social-detox-gemini-key';
+
+        function checkIntention() {
+            const output = document.getElementById('check-output');
+            const stored = sessionStorage.getItem(INTENTION_KEY);
+            
+            if (!stored) {
+                output.innerHTML = '❌ No intention found in sessionStorage\n\nThis means:\n- You haven\'t gotten access from the chatbot yet\n- OR the intention expired (>30 minutes)\n- OR it was cleared';
+                return;
+            }
+
+            try {
+                const data = JSON.parse(stored);
+                const age = Math.floor((Date.now() - data.timestamp) / 1000);
+                const ageMinutes = Math.floor(age / 60);
+                const ageSeconds = age % 60;
+                
+                output.innerHTML = `✅ Intention found!\n\n${JSON.stringify(data, null, 2)}\n\nAge: ${ageMinutes}m ${ageSeconds}s\nExpires in: ${30 - ageMinutes} minutes`;
+            } catch (error) {
+                output.innerHTML = `❌ Error parsing intention:\n${error}\n\nRaw data:\n${stored}`;
+            }
+        }
+
+        function saveTestIntention() {
+            const output = document.getElementById('save-output');
+            const intention = document.getElementById('test-intention').value.trim();
+            
+            if (!intention) {
+                output.innerHTML = '❌ Please enter an intention';
+                return;
+            }
+
+            const data = {
+                stated: intention,
+                timestamp: Date.now(),
+                siteVisited: 'youtube.com'
+            };
+
+            sessionStorage.setItem(INTENTION_KEY, JSON.stringify(data));
+            output.innerHTML = `✅ Test intention saved!\n\n${JSON.stringify(data, null, 2)}\n\nNow go to YouTube and watch an entertainment video to test lie detection.`;
+        }
+
+        function clearIntention() {
+            const output = document.getElementById('clear-output');
+            sessionStorage.removeItem(INTENTION_KEY);
+            output.innerHTML = '✅ Intention cleared from sessionStorage';
+        }
+
+        function checkApiKey() {
+            const output = document.getElementById('api-output');
+            const apiKey = localStorage.getItem(API_KEY_STORAGE);
+            
+            if (!apiKey) {
+                output.innerHTML = '❌ No API key found\n\nThe extension will use simple keyword-based lie detection.\nThis is OK for basic testing.';
+            } else {
+                const masked = apiKey.substring(0, 10) + '...' + apiKey.substring(apiKey.length - 4);
+                output.innerHTML = `✅ API key found: ${masked}\n\nThe extension will use Gemini AI for lie detection.`;
+            }
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', () => {
+            checkIntention();
+        });
+    </script>
+</body>
+</html>
